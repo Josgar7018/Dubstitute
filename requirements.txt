@@ -1,0 +1,34 @@
+yt-dlp
+piper-tts
+faster-whisper
+requests
+pypdf
+
+# Optional -- only needed for the "your cloned voice" TTS option. Large
+# download (~1-2GB combined); skip these lines if you don't want that
+# feature. setup.sh installs them separately on macOS so a failure here
+# doesn't block the rest of the app -- if installing from this file by hand
+# on Linux/Windows, feel free to comment these out and pip install the rest
+# first. coqui-tts needs both torch AND torchaudio -- torch alone isn't
+# enough, it won't import without torchaudio present too. transformers is
+# pinned below 5 because coqui-tts's XTTS code still imports a helper that
+# transformers 5.x removed. torch/torchaudio are pinned below 2.9 because
+# 2.9+ additionally requires a third package (torchcodec) with its own
+# version-matching headaches -- coqui-tts itself only asks for torch>=2.2,
+# so 2.8.x is a fully-supported version, not an obscure workaround. Install
+# these pin lines BEFORE coqui-tts (as written below) so pip doesn't pull
+# in the incompatible newer versions instead.
+torch>=2.2,<2.9
+torchaudio>=2.2,<2.9
+transformers>=4.57,<5
+coqui-tts
+
+# Optional -- powers automatic background-audio preservation during
+# dubbing (isolates the instrumental, overlays narration on top of it
+# instead of replacing the audio outright, no separate setting needed).
+# Also a large download; pulls in torch/torchaudio itself if the coqui-tts
+# lines above weren't installed. Model weights (~80MB for the default
+# model) download separately the first time it actually runs, cached by
+# Demucs afterward. If this isn't installed, dubbing still works fine --
+# it just falls back to replacing the audio outright.
+demucs

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dubstitute Player</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    background: #14161a; color: #e8e8ea;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px; box-sizing: border-box;
+  }
+  h1 { font-size: 16px; font-weight: 600; color: #9aa0a8; margin: 0; }
+  #dropzone {
+    width: min(900px, 90vw); border: 2px dashed #3a3f47; border-radius: 12px;
+    padding: 48px; text-align: center; color: #8b9199; cursor: pointer;
+  }
+  #dropzone.drag { border-color: #6ea8fe; color: #cfe0ff; }
+  video {
+    width: min(900px, 90vw); max-height: 70vh; border-radius: 10px;
+    background: #000; display: none;
+  }
+  .controls {
+    display: none; gap: 10px; align-items: center; flex-wrap: wrap;
+    justify-content: center; width: min(900px, 90vw);
+  }
+  button {
+    background: #22262d; color: #e8e8ea; border: 1px solid #3a3f47;
+    border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer;
+  }
+  button:hover { background: #2b3038; }
+  select {
+    background: #22262d; color: #e8e8ea; border: 1px solid #3a3f47;
+    border-radius: 8px; padding: 8px 10px; font-size: 14px;
+  }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+  <h1>Dubstitute Player &mdash; personal viewing only</h1>
+
+  <div id="dropzone">
+    Click to choose your redubbed video file<br>
+    <small>(or drag a file here)</small>
+    <input type="file" id="fileInput" accept="video/*">
+  </div>
+
+  <video id="video" controls></video>
+
+  <div class="controls" id="controls">
+    <button id="back10">&#8634; 10s</button>
+    <button id="back3">&#8634; 3s</button>
+    <button id="playPause">Play / Pause</button>
+    <button id="fwd10">10s &#8635;</button>
+    <label>Speed:
+      <select id="speed">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.1">1.1x</option>
+        <option value="1.25">1.25x</option>
+      </select>
+    </label>
+  </div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const video = document.getElementById('video');
+  const controls = document.getElementById('controls');
+
+  function loadFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    video.style.display = 'block';
+    controls.style.display = 'flex';
+    dropzone.style.display = 'none';
+    video.play().catch(() => {});
+  }
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+
+  ['dragover', 'dragenter'].forEach(evt =>
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('drag'); })
+  );
+  ['dragleave', 'drop'].forEach(evt =>
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('drag'); })
+  );
+  dropzone.addEventListener('drop', (e) => loadFile(e.dataTransfer.files[0]));
+
+  document.getElementById('back10').onclick = () => { video.currentTime = Math.max(0, video.currentTime - 10); };
+  document.getElementById('back3').onclick = () => { video.currentTime = Math.max(0, video.currentTime - 3); };
+  document.getElementById('fwd10').onclick = () => { video.currentTime = video.currentTime + 10; };
+  document.getElementById('playPause').onclick = () => { video.paused ? video.play() : video.pause(); };
+  document.getElementById('speed').onchange = (e) => { video.playbackRate = parseFloat(e.target.value); };
+
+  // Keyboard shortcuts: left/right arrow = 3s, shift+left/right = 10s, space = play/pause
+  document.addEventListener('keydown', (e) => {
+    if (video.style.display === 'none') return;
+    if (e.code === 'Space') { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+    if (e.code === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - (e.shiftKey ? 10 : 3)); }
+    if (e.code === 'ArrowRight') { video.currentTime = video.currentTime + (e.shiftKey ? 10 : 3); }
+  });
+</script>
+</body>
+</html>

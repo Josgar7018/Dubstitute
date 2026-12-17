@@ -1,0 +1,17 @@
+# personal settings and secrets
+notify.json
+remote_access.json
+local_config.json
+*.json.tmp
+# your videos, PDF readings, queues and logs
+web_jobs/
+# voice recordings and cloned voices
+cloned_voice/
+piper_voices/
+*_cloned.*
+# installed packages and clutter
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
